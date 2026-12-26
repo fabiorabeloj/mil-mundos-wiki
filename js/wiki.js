@@ -33,14 +33,15 @@ const calma=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const montaPalco=p=>{
  if(!window.Visor)return;const cv=document.createElement('canvas'),rg=document.createElement('canvas');rg.className='regua';
  const m=Visor.motor(cv);if(!m){p.dataset.sem3d=1;return}
- let o=null,eu=null,esc=1,item=false,a=-.55,b=.08,clipe=null,t0=0,comp=true,ult=0,parado=calma,cx0,pedido=0,atual='';
+ let o=null,eu=null,esc=1,item=false,a=-.55,b=.08,clipe=null,t0=0,comp=true,ult=0,parado=calma,cx0,alvo,pedido=0,atual='';
  cv.setAttribute('role','img');cv.tabIndex=0;const av=document.createElement('p');av.className='espera';av.setAttribute('role','status');av.hidden=true;p.append(rg,cv,av);
  const bs=p.nextElementSibling&&p.nextElementSibling.matches('.botoes')?p.nextElementSibling:null;
- // caixa fixa: junta algumas poses e lados para o tamanho não pular
- const mede=()=>{let h=0,w=0,b0=0;const muitos=o.clipes.length>8;for(const c of o.clipes.length?o.clipes:[null])for(const f of muitos&&c!==o.clipes[0]?[.5]:[0,.5])for(const y of muitos?[-.55,.9]:[-.55,.9,2.4]){const l=Visor.limites(Visor.pose(o,c,c?c.dur*f:0,Visor.vista(y,.08)));if(c===o.clipes[0]||c===null){h=Math.max(h,l.t);b0=Math.min(b0,l.b);w=Math.max(w,-l.l,l.r)}else{h=Math.max(h,Math.min(l.t,h*1.25));w=Math.max(w,Math.min(Math.max(-l.l,l.r),w*1.3))}}cx0={h:h*esc,w:w*esc,b:b0*esc}};
+ // uma caixa por movimento, medida em dez momentos e três lados: o palco só se afasta quando o golpe pede espaço
+ const mede=()=>{let h=0,w=0,b=0;for(let f=0;f<(clipe?1:.1);f+=.1)for(const y of[-.55,.9,2.4]){const l=Visor.limites(Visor.pose(o,clipe,clipe?clipe.dur*f:0,Visor.vista(y,.08)));h=Math.max(h,l.t);b=Math.min(b,l.b);w=Math.max(w,-l.l,l.r)}alvo={h:h*esc,w:w*esc,b:b*esc};if(parado||!cx0)cx0=alvo};
  const quadro=agora=>{
   const r=p.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),W=Math.round(r.width*d),H=Math.round(r.height*d);if(!W)return;
   if(cv.width!==W||cv.height!==H){cv.width=rg.width=W;cv.height=rg.height=H}
+  if(cx0!==alvo){const q=k=>cx0[k]+(alvo[k]-cx0[k])*.14;cx0=Math.abs(alvo.h-cx0.h)+Math.abs(alvo.w-cx0.w)<.02?alvo:{h:q('h'),w:q('w'),b:q('b')}}
   const cc=comp&&eu&&!item,chao=H*.13,lj=cc?1.5:.2,larg=cx0.w*2+lj+1.1,k=item?Math.min(W*.8/(cx0.w*2),H*.8/(cx0.h-cx0.b)):Math.min(W*.94/larg,(H-chao)*.93/Math.max(cx0.h,2)),t=parado?0:(agora-t0)/1000;
   const base=item?-(cx0.h+cx0.b)/2:-H/2/k+chao/k,xm=item?0:(lj+1.1)/2;
   m.limpa();const cam=Visor.vista(a,b),g=Visor.pose(o,clipe,clipe?t%clipe.dur:0,cam);
@@ -51,13 +52,13 @@ const montaPalco=p=>{
    for(let i=0;i<=n;i++){const y=H-chao-i*k;c.fillRect(x,y-d,(i%ps?7:14)*d,2*d);if(i&&i%ps===0&&y>12*d)c.fillText(i,x+19*d,y)}c.fillRect(x,0,2*d,H-chao)}
  };
  const botoes=()=>{if(!bs)return;bs.replaceChildren();const cria=(t,f,pr)=>{const x=document.createElement('button');x.type='button';x.textContent=t;x.setAttribute('aria-pressed',!!pr);x.onclick=()=>f(x);bs.append(x);return x};
-  const cs=o.clipes.map((c,i)=>cria(c.nome,x=>{clipe=c;t0=performance.now();parado=false;cs.forEach(y=>y.setAttribute('aria-pressed',y===x))},i===0));
+  const cs=o.clipes.map((c,i)=>cria(c.nome,x=>{clipe=c;t0=performance.now();parado=false;mede();cs.forEach(y=>y.setAttribute('aria-pressed',y===x))},i===0));
   if(!item)cria('Jogador ao lado',x=>{comp=!comp;x.setAttribute('aria-pressed',comp);ult=1},comp)};
  p.troca=async(id,nome,escala=1,it=false)=>{
   const n=++pedido,demora=setTimeout(()=>{if(n===pedido){av.textContent='Carregando o modelo…';av.hidden=false}},250);
   try{const[novo,j]=await Promise.all([Visor.abrir(id),Visor.abrir('jogador')]);if(n!==pedido)return;
    if(atual&&atual!==id){m.solta(o);Visor.solta(atual)}
-   o=novo;eu=j;atual=id;esc=+escala||1;item=it;a=-.55;b=.08;clipe=o.clipes[0]||null;t0=performance.now();parado=calma;mede();botoes();
+   o=novo;eu=j;atual=id;esc=+escala||1;item=it;a=-.55;b=.08;clipe=o.clipes[0]||null;t0=performance.now();parado=calma;cx0=null;mede();botoes();
    cv.setAttribute('aria-label','Modelo 3D de '+nome+'. Arraste ou use as setas para girar.');av.hidden=true;p.classList.add('vivo');ult=1}
   catch(e){if(n===pedido){av.textContent='Este modelo não abriu. Verifique a conexão e tente de novo.';av.hidden=false}}
   finally{clearTimeout(demora)}};
