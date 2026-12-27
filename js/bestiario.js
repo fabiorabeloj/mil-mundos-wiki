@@ -22,7 +22,7 @@ function mostrarVideo(id){
 }
 const abre=(n,rola)=>{i=n;const a=L[n],d=a.dataset;L.forEach(x=>x===a?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current'));
  $('#best-nome').textContent=d.nome;mostrarVideo(d.m);$('#best-papel').textContent=[d.papel,d.alt&&d.alt+' blocos de altura'].filter(Boolean).join('. ');document.querySelectorAll('#best-nivel span[data-n]').forEach(s=>s.hidden=s.dataset.n!==d.n);
- const l=$('#best-link');l.hidden=!d.u;if(d.u)l.href=d.u;
+ const g=$('#best-golpes');const golpeId=window.GOLPES_ALIAS[d.m]||d.m;g.href='golpes-3d.html#'+golpeId;g.hidden=!window.GOLPES[golpeId];g.textContent='Ver golpes';const l=$('#best-link');l.hidden=!d.u;if(d.u)l.href=d.u;
  const f=p.querySelector('img');f.src='img/m/'+d.m+'.webp';f.alt=d.nome;if(p.troca)p.troca(d.m,d.nome,d.esc,d.item==='1');
  if(rola){const r=$('.best-rolo');if(r.scrollHeight>r.clientHeight+4)r.scrollTop+=a.getBoundingClientRect().top-r.getBoundingClientRect().top-r.clientHeight/2+50;else if(r.scrollWidth>r.clientWidth+4)r.scrollLeft+=a.getBoundingClientRect().left-r.getBoundingClientRect().left-r.clientWidth/2+50}};
 const vai=(n,rola=true)=>{history.replaceState(null,'','#'+L[n].dataset.m);abre(n,rola)};
