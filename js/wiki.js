@@ -33,7 +33,7 @@ const calma=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const montaPalco=p=>{
  if(!window.Visor)return;const cv=document.createElement('canvas'),rg=document.createElement('canvas');rg.className='regua';
  const m=Visor.motor(cv);if(!m){p.dataset.sem3d=1;return}
- let o=null,eu=null,esc=1,item=false,a=-.55,b=.08,clipe=null,t0=0,comp=true,ult=0,parado=calma,cx0,alvo,pedido=0,atual='';
+ let o=null,eu=null,esc=1,item=false,a=-.55,b=.08,clipe=null,t0=0,comp=true,ult=0,parado=calma,pausaTempo=0,cx0,alvo,pedido=0,atual='';
  cv.setAttribute('role','img');cv.tabIndex=0;const av=document.createElement('p');av.className='espera';av.setAttribute('role','status');av.hidden=true;p.append(rg,cv,av);
  const bs=p.nextElementSibling&&p.nextElementSibling.matches('.botoes')?p.nextElementSibling:null;
  // uma caixa por movimento, medida em dez momentos e três lados: o palco só se afasta quando o golpe pede espaço
@@ -42,7 +42,7 @@ const montaPalco=p=>{
   const r=p.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),W=Math.round(r.width*d),H=Math.round(r.height*d);if(!W)return;
   if(cv.width!==W||cv.height!==H){cv.width=rg.width=W;cv.height=rg.height=H}
   if(cx0!==alvo){const q=k=>cx0[k]+(alvo[k]-cx0[k])*.14;cx0=Math.abs(alvo.h-cx0.h)+Math.abs(alvo.w-cx0.w)<.02?alvo:{h:q('h'),w:q('w'),b:q('b')}}
-  const cc=comp&&eu&&!item,chao=H*.13,lj=cc?1.5:.2,larg=cx0.w*2+lj+1.1,k=item?Math.min(W*.8/(cx0.w*2),H*.8/(cx0.h-cx0.b)):Math.min(W*.94/larg,(H-chao)*.93/Math.max(cx0.h,2)),t=parado?0:(agora-t0)/1000;
+  const cc=comp&&eu&&!item,chao=H*.13,lj=cc?1.5:.2,larg=cx0.w*2+lj+1.1,k=item?Math.min(W*.8/(cx0.w*2),H*.8/(cx0.h-cx0.b)):Math.min(W*.94/larg,(H-chao)*.93/Math.max(cx0.h,2)),t=parado?pausaTempo:(agora-t0)/1000;
   const base=item?-(cx0.h+cx0.b)/2:-H/2/k+chao/k,xm=item?0:(lj+1.1)/2;
   m.limpa();const cam=Visor.vista(a,b),g=Visor.pose(o,clipe,clipe?t%clipe.dur:0,cam);
   m.desenha(o,g,k*esc,xm/esc,base/esc);
@@ -52,13 +52,15 @@ const montaPalco=p=>{
    for(let i=0;i<=n;i++){const y=H-chao-i*k;c.fillRect(x,y-d,(i%ps?7:14)*d,2*d);if(i&&i%ps===0&&y>12*d)c.fillText(i,x+19*d,y)}c.fillRect(x,0,2*d,H-chao)}
  };
  const botoes=()=>{if(!bs)return;bs.replaceChildren();const cria=(t,f,pr)=>{const x=document.createElement('button');x.type='button';x.textContent=t;x.setAttribute('aria-pressed',!!pr);x.onclick=()=>f(x);bs.append(x);return x};
-  const cs=o.clipes.map((c,i)=>cria(c.nome,x=>{clipe=c;t0=performance.now();parado=false;mede();cs.forEach(y=>y.setAttribute('aria-pressed',y===x))},i===0));
+  let play;const atualizarPlay=()=>{if(play){play.textContent=parado?'Reproduzir':'Pausar';play.setAttribute('aria-pressed',!parado)}};
+  if(o.clipes.length){play=cria(parado?'Reproduzir':'Pausar',()=>{if(parado){t0=performance.now()-pausaTempo*1000;parado=false}else{pausaTempo=(performance.now()-t0)/1000;parado=true}atualizarPlay();ult=1},!parado);play.className='play-control'};
+  const cs=o.clipes.map((c,i)=>cria(c.nome,x=>{clipe=c;t0=performance.now();pausaTempo=0;parado=false;atualizarPlay();mede();cs.forEach(y=>y.setAttribute('aria-pressed',y===x))},i===0));
   if(!item)cria('Jogador ao lado',x=>{comp=!comp;x.setAttribute('aria-pressed',comp);ult=1},comp)};
  p.troca=async(id,nome,escala=1,it=false)=>{
   const n=++pedido,demora=setTimeout(()=>{if(n===pedido){av.textContent='Carregando o modelo…';av.hidden=false}},250);
   try{const[novo,j]=await Promise.all([Visor.abrir(id),Visor.abrir('jogador')]);if(n!==pedido)return;
    if(atual&&atual!==id){m.solta(o);Visor.solta(atual)}
-   o=novo;eu=j;atual=id;esc=+escala||1;item=it;a=-.55;b=.08;clipe=o.clipes[0]||null;t0=performance.now();parado=calma;cx0=null;mede();botoes();
+   o=novo;eu=j;atual=id;esc=+escala||1;item=it;a=-.55;b=.08;clipe=o.clipes[0]||null;t0=performance.now();pausaTempo=0;parado=calma;cx0=null;mede();botoes();
    cv.setAttribute('aria-label','Modelo 3D de '+nome+'. Arraste ou use as setas para girar.');av.hidden=true;p.classList.add('vivo');ult=1}
   catch(e){if(n===pedido){av.textContent='Este modelo não abriu. Verifique a conexão e tente de novo.';av.hidden=false}}
   finally{clearTimeout(demora)}};

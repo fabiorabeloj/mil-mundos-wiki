@@ -1,0 +1,2 @@
+.best .botoes{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow-y:auto}.best .botoes button{min-height:42px}.best .botoes .play-control{background:#176f78;color:#fff}.best #best-video{margin-top:12px}.best #best-video video{width:100%;display:block;background:#18202b}.best #best-video select{width:100%;margin:6px 0;padding:8px}.best #best-video h3{margin:12px 0 4px}@media(max-width:920px){.best .botoes{flex-wrap:wrap;max-height:210px;overflow-y:auto}.best .botoes button{flex:auto}}
+.video-chefe{max-width:650px}.video-chefe video{width:100%;height:auto}
