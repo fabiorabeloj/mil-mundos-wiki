@@ -29,6 +29,8 @@ if(el){const li=$$('li',el),ord=[...li],est={g:'',n:''};
  const h=new URLSearchParams(location.search).get('povo');if(h){const b=$(`.filtros button[data-v="${h}"]`);if(b)b.click()}aplica();
 }
 // palco 3D: p.troca(id,nome,escala,item) muda o modelo sem recarregar a página
+const escalaBocasAnim={"bc-anim-calheiro":0.033847066,"bc-anim-coletor":0.040472066,"bc-anim-guarda":0.040472066,"bc-anim-moedor":0.040472066,"bc-anim-morador":0.040472066,"bc-anim-viveirista":0.040472066};
+const escalaBocas={"viveirista":0.076362415,"bc13-broto-lirio":0.5,"bc13-broto":0.5,"bc13-calheira":0.076362415,"bc13-coletora":0.076362415,"bc13-guarda":0.076362415,"bc13-lirio":0.076362415,"bc13-moedora":0.076362415,"bc13-morador":0.076362415,"bc13-muda":0.579999983,"bc13-viveirista":0.076362415};
 const calma=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const montaPalco=p=>{
  if(!window.Visor)return;const cv=document.createElement('canvas'),rg=document.createElement('canvas');rg.className='regua';
@@ -45,8 +47,8 @@ const montaPalco=p=>{
   const cc=comp&&eu&&!item,chao=H*.13,lj=cc?1.5:.2,larg=cx0.w*2+lj+1.1,k=item?Math.min(W*.8/(cx0.w*2),H*.8/(cx0.h-cx0.b)):Math.min(W*.94/larg,(H-chao)*.93/Math.max(cx0.h,2)),t=parado?pausaTempo:(agora-t0)/1000;
   const base=item?-(cx0.h+cx0.b)/2:-H/2/k+chao/k,xm=item?0:(lj+1.1)/2;
   m.limpa();const cam=Visor.vista(a,b),g=Visor.pose(o,clipe,clipe?t%clipe.dur:0,cam);
-  m.desenha(o,g,k*esc,xm/esc,base/esc);
-  if(cc)m.desenha(eu,Visor.pose(eu,null,0,Visor.vista(-.45,.08)),k,-W/2/k+1.75,base);
+  m.desenha(o,g,k*esc,xm/esc,base/esc+(escalaBocas[atual]||escalaBocasAnim[atual]||0)*Math.cos(b));
+  if(cc)m.desenha(eu,Visor.pose(eu,null,0,Visor.vista(-.45,.08)),k*.9,(-W/2/k+1.75)/.9,base/.9);
   const c=rg.getContext('2d');c.clearRect(0,0,W,H);
   if(!item){const n=Math.floor((H-chao)/k),x=6*d,ps=n>18?5:n>9?2:1;c.fillStyle='#2a252e';c.font=`600 ${13*d}px Bahnschrift, "Segoe UI", sans-serif`;c.textBaseline='middle';
    for(let i=0;i<=n;i++){const y=H-chao-i*k;c.fillRect(x,y-d,(i%ps?7:14)*d,2*d);if(i&&i%ps===0&&y>12*d)c.fillText(i,x+19*d,y)}c.fillRect(x,0,2*d,H-chao)}
@@ -60,7 +62,7 @@ const montaPalco=p=>{
   const n=++pedido,demora=setTimeout(()=>{if(n===pedido){av.textContent='Carregando o modelo…';av.hidden=false}},250);
   try{const[novo,j]=await Promise.all([Visor.abrir(id),Visor.abrir('jogador')]);if(n!==pedido)return;
    if(atual&&atual!==id){m.solta(o);Visor.solta(atual)}
-   o=novo;eu=j;atual=id;esc=+escala||1;item=it;a=-.55;b=.08;clipe=o.clipes[0]||null;t0=performance.now();pausaTempo=0;parado=calma;cx0=null;mede();botoes();
+   o=novo;eu=j;atual=id;esc=Object.hasOwn(escalaBocas,id)?0.4:(+escala||1);item=it;a=-.55;b=.08;clipe=o.clipes[0]||null;t0=performance.now();pausaTempo=0;parado=calma;cx0=null;mede();botoes();
    cv.setAttribute('aria-label','Modelo 3D de '+nome+'. Arraste ou use as setas para girar.');av.hidden=true;p.classList.add('vivo');ult=1}
   catch(e){if(n===pedido){av.textContent='Este modelo não abriu. Verifique a conexão e tente de novo.';av.hidden=false}}
   finally{clearTimeout(demora)}};

@@ -1,7 +1,7 @@
 .foto-atual{display:block;max-width:100%;height:auto;margin:auto;border-radius:8px}#mestra-atual{margin-top:1.5rem}figure{max-width:100%;margin-inline:auto}figcaption{font-size:.9rem;text-align:center}
 .texto-oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .cena-pos-0{left:calc(var(--b)*1);width:calc(var(--b)*1.03);z-index:14}
-.cena-pos-1{left:calc(var(--b)*2.5);width:calc(var(--b)*1.9);z-index:13}
+.cena-pos-1{left:calc(var(--b)*2.5);width:auto;z-index:13}.cena-pos-1 img{height:calc(var(--b)*1.51);width:auto}
 .cena-pos-2{left:calc(var(--b)*4.7);width:calc(var(--b)*3.25);z-index:13}
 .cena-pos-3{left:calc(var(--b)*8);width:calc(var(--b)*2.45);z-index:14}
 .cena-pos-4{left:calc(var(--b)*10.1);width:calc(var(--b)*2.7);z-index:11}

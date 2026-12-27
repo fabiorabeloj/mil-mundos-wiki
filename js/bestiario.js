@@ -30,6 +30,6 @@ L.forEach((a,n)=>a.onclick=e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault()
 document.querySelectorAll('[data-passo]').forEach(b=>b.onclick=()=>{let n=i;do n=(n+ +b.dataset.passo+L.length)%L.length;while(L[n].closest('li').hidden&&n!==i);vai(n)});
 const cx=$('#best-busca'),filtra=()=>{const q=limpo(cx.value.trim()).split(/\s+/);let c=0;L.forEach(a=>{const li=a.closest('li'),t=limpo(a.dataset.nome+' '+li.dataset.g+' '+a.dataset.papel),v=q.every(x=>t.includes(x));li.hidden=!v;c+=v});document.querySelectorAll('[data-grupo]').forEach(g=>g.hidden=!g.querySelector('li:not([hidden])'));$('#best-quantos').textContent=c?c+(c===1?' modelo':' modelos'):'Nenhum modelo com esse nome.'};
 cx.oninput=filtra;filtra();
-const doLink=()=>{const n=L.findIndex(a=>a.dataset.m===decodeURIComponent(location.hash.slice(1)));abre(n<0?0:n,true)};
+const doLink=()=>{const n=L.findIndex(a=>a.dataset.m===decodeURIComponent(location.hash.slice(1)));abre(n<0?Math.max(0,L.findIndex(x=>x.dataset.m==='ent-tumba')):n,true)};
 addEventListener('hashchange',doLink);doLink();
 })();
